@@ -1,0 +1,34 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Code checkout karo
+        uses: actions/checkout@v4
+
+      - name: Python setup karo
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Dependencies install karo
+        run: |
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: .exe build karo
+        run: |
+          pyinstaller --noconfirm --onefile --windowed --name "YTAutoUploader" gui_app.py
+
+      - name: .exe ko upload karo (download ke liye)
+        uses: actions/upload-artifact@v4
+        with:
+          name: YTAutoUploader-windows
+          path: dist/YTAutoUploader.exe
